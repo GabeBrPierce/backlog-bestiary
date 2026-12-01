@@ -125,25 +125,36 @@ def publish_image(index: str, img: Image.Image) -> str:
     return digest
 
 
-def quality_report(img: Image.Image, file_bytes: int) -> dict:
-    """Cheap heuristics for 'this portrait is probably low quality'."""
+def quality_report(img: Image.Image, file_bytes: int, reworked: bool = False) -> dict:
+    """Cheap heuristics for 'this portrait probably needs rework'.
+
+    Calibrated against the SRD API art set (Dec 2026): 308 of 334 sources are
+    1024px paintings from one consistent generation; the rest are an older,
+    visibly worse batch (garbled text, trading-card frames, cartoon styles),
+    so source resolution is the strongest signal. Many good paintings are
+    dark and moody, so contrast alone is NOT a defect; only near-black images
+    that turn into a dark smudge at board-card size are flagged.
+    """
     w, h = img.size
     gray = img.convert("L")
     small = gray.copy()
     small.thumbnail((256, 256))
     edges = small.filter(ImageFilter.FIND_EDGES)
-    sharpness = ImageStat.Stat(edges).mean[0]           # low = blurry/flat
-    contrast = ImageStat.Stat(small).stddev[0]          # low = washed out
+    stat = ImageStat.Stat(small)
+    sharpness = ImageStat.Stat(edges).mean[0]           # low = blurry
+    contrast = stat.stddev[0]
+    brightness = stat.mean[0]
     reasons = []
-    if min(w, h) < 300:
+    if not reworked and min(w, h) < 1024:
+        reasons.append(f"older low-res art ({w}x{h})")
+    elif min(w, h) < 384:
         reasons.append(f"small ({w}x{h})")
-    if sharpness < 4.0:
+    if sharpness < 3.5:
         reasons.append(f"blurry (edge {sharpness:.1f})")
-    if contrast < 25:
-        reasons.append(f"flat (contrast {contrast:.0f})")
-    if file_bytes < 40_000 and min(w, h) >= 300:
-        reasons.append(f"heavily compressed ({file_bytes // 1024} KB)")
-    return {"width": w, "height": h, "sharpness": round(sharpness, 2), "contrast": round(contrast, 1), "reasons": reasons}
+    if brightness < 40 and contrast < 12:
+        reasons.append(f"too dark for a card (brightness {brightness:.0f})")
+    return {"width": w, "height": h, "sharpness": round(sharpness, 2), "contrast": round(contrast, 1),
+            "brightness": round(brightness, 1), "bytes": file_bytes, "reasons": reasons}
 
 
 def nsfw_score(png: bytes) -> Optional[float]:
@@ -218,9 +229,10 @@ def job_scan(job: dict, only_unscanned: bool) -> None:
             src = ORIGINALS / f"{idx}.png"
             st = state.get(idx, {})
             # quality is judged on the full-size source when the portrait is still the original
-            q_path = src if (src.exists() and st.get("status") != "reworked") else path
+            reworked = st.get("status") == "reworked"
+            q_path = src if (src.exists() and not reworked) else path
             img = Image.open(q_path)
-            q = quality_report(img, q_path.stat().st_size)
+            q = quality_report(img, q_path.stat().st_size, reworked=reworked)
             buf = io.BytesIO()
             Image.open(path).convert("RGB").save(buf, format="PNG")
             score = nsfw_score(buf.getvalue())
