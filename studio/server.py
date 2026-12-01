@@ -109,7 +109,7 @@ def guard_index(index: str) -> dict:
 
 def to_webp_bytes(img: Image.Image) -> bytes:
     img = img.convert("RGBA") if img.mode in ("RGBA", "LA", "P") else img.convert("RGB")
-    img.thumbnail((PUBLISH_MAX, PUBLISH_MAX), Image.LANCZOS)
+    img.thumbnail((PUBLISH_MAX, PUBLISH_MAX), Image.Resampling.LANCZOS)
     buf = io.BytesIO()
     img.save(buf, format="WEBP", quality=WEBP_QUALITY, method=6)
     return buf.getvalue()
@@ -402,7 +402,7 @@ def api_generate(index: str, body: GenerateBody):
         if not src.exists():
             raise HTTPException(400, f"no {body.source} image to adapt")
         img = Image.open(src).convert("RGB")
-        img.thumbnail((body.width, body.height), Image.LANCZOS)
+        img.thumbnail((body.width, body.height), Image.Resampling.LANCZOS)
         canvas = Image.new("RGB", (body.width, body.height), (236, 224, 200))
         canvas.paste(img, ((body.width - img.width) // 2, (body.height - img.height) // 2))
         buf = io.BytesIO()
