@@ -4,7 +4,7 @@
 //   node scripts/build-extension.mjs --no-zip   # monsters.js only
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -30,5 +30,8 @@ const zip = join(dist, `backlog-bestiary-${version}.zip`);
 if (existsSync(zip)) rmSync(zip);
 const files = ["manifest.json", "background.js", "content.js", "monsters.js", "styles.css", "popup.html", "popup.js", "popup.css", "icons"];
 // bsdtar (Windows 10+, macOS) writes zip when the name ends in .zip with -a.
-execFileSync("tar", ["-a", "-cf", zip, ...files], { cwd: ext, stdio: "inherit" });
+// On Windows, call System32's bsdtar explicitly: Git Bash puts GNU tar first
+// on PATH, which can't write zip and reads "C:" as a remote host.
+const tar = process.platform === "win32" ? join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe") : "tar";
+execFileSync(tar, ["-a", "-cf", relative(ext, zip), ...files], { cwd: ext, stdio: "inherit" });
 console.log(`packaged ${zip}`);

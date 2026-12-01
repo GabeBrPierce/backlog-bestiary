@@ -43,9 +43,8 @@ html[data-bb-image-size="large"] .bb-block { --bb-img-h: 190px; }
   width: 100%;
   height: var(--bb-img-h);
   object-fit: contain;
-  background: #120b09;
+  background: radial-gradient(ellipse at center, #1e120d 0%, #2b1710 75%);
   border-radius: 4px;
-  border: 1px solid #5c3419;
 }
 .bb-img-placeholder {
   display: flex;
@@ -70,8 +69,10 @@ html[data-bb-image-size="large"] .bb-block { --bb-img-h: 190px; }
   align-items: center;
   justify-content: center;
 }
+.bb-modal, .bb-modal * { box-sizing: border-box; }
 .bb-modal {
   position: relative;
+  overflow-x: hidden;
   background: #1b1210;
   color: #f0d8b0;
   border: 2px solid #8a4b1e;

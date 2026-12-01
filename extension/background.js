@@ -83,5 +83,12 @@ async function syncCustomHosts() {
   }
 }
 
-chrome.runtime.onInstalled.addListener(() => { syncCustomHosts(); });
+chrome.runtime.onInstalled.addListener(async () => {
+  // v1 ("ADO Monster Names") cached API pools and per-browser assignments here;
+  // v2 assigns from the work item ID alone, so drop them.
+  const all = await chrome.storage.local.get(null);
+  const legacy = Object.keys(all).filter((k) => /^(assignment_|used_|pool_|detail_)/.test(k));
+  if (legacy.length) await chrome.storage.local.remove(legacy);
+  syncCustomHosts();
+});
 chrome.permissions.onRemoved.addListener(() => { syncCustomHosts(); });

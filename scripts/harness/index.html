@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Bestiary harness</title>
+  <!-- Mock of the Azure DevOps markup the content script targets, for local testing.
+       Serve the repo root (node scripts/harness/serve.mjs) and open /scripts/harness/. -->
+  <link rel="stylesheet" href="/extension/styles.css" />
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: #f8f8f8; margin: 20px; color: #201f1e; }
+    .board { display: flex; gap: 16px; align-items: flex-start; }
+    .col { width: 280px; background: #eaeaea; padding: 8px; border-radius: 4px; }
+    .col h3 { margin: 4px 4px 10px; font-size: 14px; }
+    .wit-card { background: #fff; border-left: 4px solid #009ccc; border-radius: 4px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.2); cursor: pointer; }
+    .card-content { padding: 8px 10px; font-size: 13px; }
+    .id { font-weight: 600; margin-right: 4px; }
+    .work-item-form { background: #fff; margin-top: 24px; padding: 16px; width: 700px; border: 1px solid #ccc; }
+    .work-item-form-header { display: flex; gap: 8px; align-items: center; }
+    .work-item-form-title input { font-size: 20px; width: 560px; border: 1px solid #ddd; padding: 4px; }
+    #log { font: 12px monospace; margin-top: 16px; white-space: pre; }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <div class="col" id="colA"><h3>New</h3></div>
+    <div class="col" id="colB"><h3>Active</h3></div>
+    <div class="col" id="colC"><h3>Resolved</h3></div>
+    <div class="col" id="colD"><h3>Closed</h3></div>
+  </div>
+
+  <div class="work-item-form">
+    <div class="work-item-form-header">
+      <span class="work-item-form-id">97011</span>
+      <div class="work-item-form-title"><input aria-label="Title Field" value="SIG: Sync deploy compose with live and harden containers" /></div>
+    </div>
+  </div>
+  <div id="log"></div>
+
+  <script>
+    // --- minimal chrome.* stub -------------------------------------------
+    const RAW = "https://raw.githubusercontent.com/GabeBrPierce/backlog-bestiary/main/images";
+    const store = { imageSize: "medium", enabled: true };
+    const listeners = [];
+    window.chrome = {
+      runtime: {
+        lastError: undefined,
+        sendMessage(msg, cb) {
+          if (msg.type === "bb:getManifest") {
+            fetch(RAW + "/manifest.json").then((r) => r.json())
+              .then((manifest) => cb({ ok: true, manifest, base: RAW }))
+              .catch((e) => cb({ ok: false, error: String(e) }));
+          } else cb({ ok: false });
+        }
+      },
+      storage: {
+        sync: {
+          get(defaults, cb) { cb({ ...defaults, ...store }); },
+          set(obj) { Object.assign(store, obj); listeners.forEach((l) => l(obj, "sync")); }
+        },
+        onChanged: { addListener: (l) => listeners.push(l) }
+      }
+    };
+    // --- mock board: 6 consecutive IDs + one recycled card ---------------
+    const titles = ["SIG: Sync deploy compose with live and harden containers", "Fix login redirect loop", "Add CSV export to reports",
+      "Upgrade Node to 22", "Dashboard tile flickers on resize", "Remove legacy feature flag",
+      "Paginate the audit log API", "Dark mode for settings page"];
+    titles.forEach((t, i) => {
+      const id = 73620 + i;
+      const card = document.createElement("div");
+      card.className = "wit-card";
+      card.setAttribute("data-itemid", id);
+      card.innerHTML = `<div class="card-content"><span class="flex-row full-width"><span class="id">${id}</span><a class="title">${t}</a></span><div style="color:#605e5c;font-size:12px;margin-top:6px">Unassigned</div></div>`;
+      card.addEventListener("click", () => (document.getElementById("log").textContent += `ADO card click ${id}\n`));
+      document.getElementById(["colA","colB","colC","colD"][i % 4]).appendChild(card);
+    });
+  </script>
+  <script src="/extension/monsters.js"></script>
+  <script src="/extension/content.js"></script>
+</body>
+</html>
