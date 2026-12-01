@@ -1,0 +1,17 @@
+body { font-family: system-ui, sans-serif; width: 280px; margin: 0; padding: 14px; background: #1b1210; color: #f0d8b0; font-size: 13px; }
+header { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+h1 { font-size: 16px; margin: 0; color: #ffcf7a; font-family: Georgia, serif; }
+h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin: 14px 0 6px; }
+.sub { margin: 2px 0 0; font-size: 11px; opacity: .75; }
+p { margin: 0 0 8px; line-height: 1.4; opacity: .9; }
+.row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #3a2418; }
+select, button { font: inherit; }
+select { background: #2b1710; color: #f0d8b0; border: 1px solid #6b3f1d; border-radius: 4px; padding: 2px 4px; }
+button { width: 100%; padding: 7px; background: #6b3f1d; color: #f0d8b0; border: 1px solid #8a4b1e; border-radius: 6px; cursor: pointer; }
+button:hover { background: #8a4b1e; }
+button.link { width: auto; padding: 0; background: none; border: none; color: #ffcf7a; text-decoration: underline; }
+ul { list-style: none; padding: 0; margin: 0; }
+li { display: flex; justify-content: space-between; padding: 3px 0; }
+#status { min-height: 16px; margin-top: 8px; font-size: 12px; }
+footer { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; }
+footer a { color: #ffcf7a; }

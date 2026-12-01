@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="" width="32" height="32" />
+    <div>
+      <h1>Backlog Bestiary</h1>
+      <p class="sub">A monster for every work item</p>
+    </div>
+  </header>
+
+  <label class="row">
+    <span>Show monsters</span>
+    <input type="checkbox" id="enabled" />
+  </label>
+
+  <label class="row">
+    <span>Portrait size</span>
+    <select id="imageSize">
+      <option value="small">Small</option>
+      <option value="medium">Medium</option>
+      <option value="large">Large</option>
+      <option value="off">Hidden</option>
+    </select>
+  </label>
+
+  <section id="siteSection" hidden>
+    <h2>This site</h2>
+    <p id="siteText"></p>
+    <button id="siteToggle"></button>
+  </section>
+
+  <section id="customSection" hidden>
+    <h2>Self-hosted servers</h2>
+    <ul id="customList"></ul>
+  </section>
+
+  <div id="status"></div>
+
+  <footer>
+    <button id="refresh" class="link">Refresh portraits</button>
+    <a href="https://github.com/GabeBrPierce/backlog-bestiary" target="_blank" rel="noopener">GitHub</a>
+  </footer>
+  <script src="popup.js"></script>
+</body>
+</html>

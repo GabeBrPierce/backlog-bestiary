@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bestiary Studio</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐉</text></svg>" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="sigil">🐉</span>
+      <div>
+        <h1>Backlog Bestiary</h1>
+        <div class="tag">Gallery &amp; Rework Studio</div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button data-view="gallery" class="active">Gallery</button>
+      <button data-view="studio">Studio</button>
+    </nav>
+    <div class="top-right">
+      <span id="genStatus" class="pill">image service ...</span>
+      <button id="pushBtn" class="btn primary" title="Commit changed portraits and push to GitHub">Push to GitHub <span id="pendingCount" class="count">0</span></button>
+    </div>
+  </header>
+
+  <!-- ===================== GALLERY ===================== -->
+  <main id="gallery" class="view">
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search monsters..." />
+      <div class="chips" id="filters">
+        <button data-f="all" class="chip active">All</button>
+        <button data-f="review" class="chip">Needs review</button>
+        <button data-f="nsfw" class="chip">NSFW</button>
+        <button data-f="lowq" class="chip">Low quality</button>
+        <button data-f="reworked" class="chip">Reworked</button>
+        <button data-f="pending" class="chip">Unpushed</button>
+        <button data-f="unscanned" class="chip">Unscanned</button>
+        <button data-f="missing" class="chip">No image</button>
+      </div>
+      <select id="typeFilter"><option value="">All types</option></select>
+      <select id="sort">
+        <option value="name">Name</option>
+        <option value="cr">CR</option>
+        <option value="nsfw">NSFW score</option>
+        <option value="sharp">Sharpness</option>
+      </select>
+      <div class="spacer"></div>
+      <button id="importBtn" class="btn" title="Download any missing source images and publish monsters that have no portrait">Import originals</button>
+      <button id="scanBtn" class="btn" title="NSFW + quality scan of unscanned portraits (shift-click to rescan all)">Scan</button>
+    </div>
+    <div id="jobBar" class="jobbar" hidden><div class="fill"></div><span class="label"></span></div>
+    <div id="stats" class="stats"></div>
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <!-- ===================== STUDIO ===================== -->
+  <main id="studio" class="view" hidden>
+    <div id="studioEmpty" class="empty">Pick a monster in the gallery to start reworking it.</div>
+    <div id="studioBody" hidden>
+      <div class="studio-head">
+        <button id="prevBtn" class="btn ghost" title="Previous in current gallery filter (←)">&larr;</button>
+        <div>
+          <h2 id="sName"></h2>
+          <div id="sMeta" class="meta"></div>
+        </div>
+        <button id="nextBtn" class="btn ghost" title="Next in current gallery filter (→)">&rarr;</button>
+        <div class="spacer"></div>
+        <div class="flags">
+          <button data-flag="ok" class="chip">Looks good</button>
+          <button data-flag="lowq" class="chip">Low quality</button>
+          <button data-flag="nsfw" class="chip">NSFW</button>
+        </div>
+      </div>
+
+      <div class="studio-grid">
+        <section class="panel">
+          <h3>Live portrait</h3>
+          <div class="compare">
+            <figure><img id="sPublished" alt="" /><figcaption>Published <span id="sPubState"></span></figcaption></figure>
+            <figure><img id="sOriginal" alt="" /><figcaption>Original source</figcaption></figure>
+          </div>
+          <div id="sScores" class="scores"></div>
+          <textarea id="sNote" rows="2" placeholder="Notes (kept locally)"></textarea>
+          <button id="revertBtn" class="btn ghost small">Revert to original</button>
+
+          <h3>Board preview</h3>
+          <div class="ado-card">
+            <div class="bb-block">
+              <div class="bb-name" id="pvName"></div>
+              <div class="bb-meta" id="pvMeta"></div>
+              <img class="bb-img" id="pvImg" alt="" />
+            </div>
+            <div class="ado-title"><span class="ado-id">73620</span> Sync deploy compose with live and harden containers</div>
+            <div class="ado-assign">Unassigned</div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>Generate</h3>
+          <div class="seg" id="modeSeg">
+            <button data-mode="img2img" class="active">Adapt original</button>
+            <button data-mode="txt2img">From scratch</button>
+          </div>
+          <label>Prompt<textarea id="prompt" rows="4"></textarea></label>
+          <label>Negative prompt<textarea id="negative" rows="3"></textarea></label>
+          <div class="row2">
+            <label id="strengthWrap">Change amount <output id="strengthOut"></output>
+              <input id="strength" type="range" min="0.2" max="0.95" step="0.05" value="0.55" />
+            </label>
+            <label>Variants <output id="countOut"></output>
+              <input id="count" type="range" min="1" max="8" step="1" value="4" />
+            </label>
+          </div>
+          <details>
+            <summary>Advanced</summary>
+            <div class="row3">
+              <label>Steps<input id="steps" type="number" min="4" max="30" value="8" /></label>
+              <label>Guidance<input id="guidance" type="number" min="1" max="8" step="0.1" value="1.8" /></label>
+              <label>Seed<input id="seed" type="number" placeholder="random" /></label>
+              <label>Width<input id="width" type="number" step="64" min="384" max="768" value="512" /></label>
+              <label>Height<input id="height" type="number" step="64" min="384" max="768" value="512" /></label>
+              <label>Adapt from
+                <select id="source"><option value="original">Original</option><option value="published">Published</option></select>
+              </label>
+            </div>
+            <button id="resetPrompt" class="btn ghost small">Reset prompt to default</button>
+          </details>
+          <button id="genBtn" class="btn primary big">Generate</button>
+          <div id="genMsg" class="msg"></div>
+        </section>
+
+        <section class="panel wide">
+          <h3>Variants <span class="hint">click one to publish it as the live portrait</span></h3>
+          <div id="variants" class="variants"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="pushDlg">
+    <form method="dialog">
+      <h3>Push to GitHub</h3>
+      <div id="pushList" class="pushlist"></div>
+      <label>Commit message<input id="pushMsg" placeholder="(auto: lists reworked monsters)" /></label>
+      <div id="pushOut" class="msg"></div>
+      <menu>
+        <button value="cancel" class="btn ghost">Close</button>
+        <button id="pushGo" value="default" class="btn primary">Commit &amp; push</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

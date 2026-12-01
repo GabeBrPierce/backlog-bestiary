@@ -1,0 +1,8 @@
+# local studio working data (originals, generated variants, scan results)
+.studio/
+studio/.venv/
+__pycache__/
+*.pyc
+dist/
+*.pem
+*.crx
